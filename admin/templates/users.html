@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — Админ-панель{% endblock %}
+{% block extra_css %}
+  .users-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .users-header h1 { font-weight: 700; font-size: 1.5rem; margin: 0; letter-spacing: -0.02em; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.7rem; white-space: nowrap; }
+  tr:hover td { background: var(--bg-hover); }
+  tr:last-child td { border-bottom: none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; font-weight: 500; }
+  .badge-premium { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+  .badge-discount { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+  .pagination { display: flex; align-items: center; justify-content: center; gap: 0.25rem; flex-wrap: wrap; padding: 1.5rem; }
+  .pagination a, .pagination span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; height: 2.25rem; padding: 0 0.5rem; border-radius: 8px; font-weight: 500; font-size: 0.875rem; }
+  .pagination a { background: var(--bg-hover); color: var(--text); border: 1px solid var(--border); }
+  .pagination a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pagination .current { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+  .pagination .ellipsis { color: var(--text-muted); }
+  .stats { color: var(--text-muted); font-size: 0.875rem; }
+  .back-link { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text-muted); margin-bottom: 1rem; }
+  .back-link:hover { color: var(--text); }
+  .empty { text-align: center; padding: 3rem; color: var(--text-muted); }
+{% endblock %}
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-link">← Главная</a>
+<div class="users-header">
+  <h1>Пользователи</h1>
+  <span class="stats">Всего: <strong class="num">{{ total }}</strong> · страница {{ page }} из {{ total_pages }}</span>
+</div>
+<div class="card">
+  <div class="table-wrap">
+    {% if users %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Имя</th>
+          <th>Язык</th>
+          <th>Premium</th>
+          <th>Скидка</th>
+          <th>Был в сети</th>
+          <th>Регистрация</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="num"><code>{{ u.get('telegram_id', '—') }}</code></td>
+          <td>{% if u.get('username') %}@{{ u.username }}{% else %}—{% endif %}</td>
+          <td>{{ u.get('first_name', '') }} {{ u.get('last_name', '') or '' }}</td>
+          <td>{{ u.get('language_code') or '—' }}</td>
+          <td>{% if u.get('is_premium') %}<span class="badge badge-premium">Да</span>{% else %}—{% endif %}</td>
+          <td>{% if u.get('discount') %}<span class="badge badge-discount">{{ u.discount }}%</span>{% else %}0%{% endif %}</td>
+          <td class="num">{{ u.get('last_active_at') or '—' }}</td>
+          <td class="num">{{ u.get('date_joined') or u.get('created_at') or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Пользователей пока нет.</p>
+    {% endif %}
+  </div>
+  {% if total_pages > 1 %}
+  <div class="pagination">
+    {% if page > 1 %}
+    <a href="{{ url_for('users', page=page-1, per_page=per_page) }}">←</a>
+    {% endif %}
+    {% set start = [1, page - 2]|max %}
+    {% set end = [total_pages, page + 2]|min %}
+    {% if start > 1 %}
+    <a href="{{ url_for('users', page=1, per_page=per_page) }}">1</a>
+    {% if start > 2 %}<span class="ellipsis">…</span>{% endif %}
+    {% endif %}
+    {% for p in range(start, end + 1) %}
+      {% if p == page %}
+      <span class="current">{{ p }}</span>
+      {% else %}
+      <a href="{{ url_for('users', page=p, per_page=per_page) }}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if end < total_pages %}
+    {% if end < total_pages - 1 %}<span class="ellipsis">…</span>{% endif %}
+    <a href="{{ url_for('users', page=total_pages, per_page=per_page) }}">{{ total_pages }}</a>
+    {% endif %}
+    {% if page < total_pages %}
+    <a href="{{ url_for('users', page=page+1, per_page=per_page) }}">→</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
