@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Главная — Админ-панель{% endblock %}
 {% block content %}
-<header style="text-align: center; margin-bottom: 3rem;">
-  <h1 style="font-weight: 700; font-size: 2rem; letter-spacing: -0.02em; margin: 0 0 0.5rem 0;">Админ-панель</h1>
-  <p style="color: var(--text-muted); margin: 0;">Управление ботом</p>
+<header class="page-header">
+  <h1>Админ-панель</h1>
+  <p>Управление ботом</p>
 </header>
-<div style="display: flex; justify-content: center;">
-  <a href="{{ url_for('users') }}" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.125rem;">
+<div class="page-actions">
+  <a href="{{ url_for('users') }}" class="btn btn-primary btn-hero">
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
       <circle cx="9" cy="7" r="4"></circle>
